@@ -68,10 +68,12 @@ function Invoke-Move($msg) {
         New-Item -ItemType Directory -Path $dir -Force | Out-Null
     }
 
-    # mode: check (default) - if a file with this name exists, leave it and discard the new copy
-    #       replace         - overwrite the existing file
-    #       keep            - keep both; the new one gets " (1)" etc.
+    # mode: check   - if a file with this name exists, leave it and discard the new copy
+    #       replace - overwrite the existing file
+    #       keep    - keep both; the new one gets " (1)" etc.
+    # Add-on 1.0.0 sends no mode and doesn't understand "exists", so no mode means keep (its old behaviour).
     $mode = [string]$msg.mode
+    if (-not $mode) { $mode = 'keep' }
     $target = Join-Path $dir $name
     if (Test-Path -LiteralPath $target) {
         if ($mode -eq 'replace') {
